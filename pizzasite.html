@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+   
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trattoria Del Forno</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+
+
+body{
+    background:#f5f5f5;
+}
+
+
+.topbar{
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 10px 60px;
+    background: rgb(255, 255, 255);
+    box-shadow: 0 2px 10px rgba(0,0,0,.1);
+}
+
+/* MENUS LATERAIS */
+.menu-left a,
+.menu-right a{
+    text-decoration: none;
+    color: #a11d1d;
+    font-weight: bold;
+    font-size: 15px;
+    transition: .3s;
+}
+
+
+.menu-left a:hover,
+.menu-right a:hover{
+    color: #d62828;
+}
+
+.logo{
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.logo img{
+    height: 80px;
+    width: auto;
+
+}
+
+
+
+.hero{
+    height:600px;
+    background:linear-gradient(rgba(0,0,0,.5), rgba(0,0,0,.5)),
+    url("https://ma.senac.br/wp-content/uploads/2016/07/95126774657785e33d4790.jpg");
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:50px;
+}
+
+.hero p{
+    font-size: 20px;
+}
+
+.menu{
+    padding:40px 20px;
+}
+
+.menu h2{
+    text-align:center;
+    margin-bottom:30px;
+    color:#d62828;
+}
+
+.pizzas{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:white;
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+    transition:.3s;
+}
+.card:hover{
+    transform:translateY(-15px);
+}
+
+.card img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+}
+
+.card-content{
+    padding:15px;
+}
+
+.card h3{
+    margin-bottom:10px;
+}
+
+.preco{
+    color:#d62828;
+    font-size:20px;
+    font-weight:bold;
+    margin:10px 0;
+}
+
+button{
+    width:100%;
+    border:none;
+    background:#d62828;
+    color:white;
+    padding:12px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#b71c1c;
+}
+
+footer{
+    background:#222;
+    color:white;
+    text-align:center;
+    padding:20px;
+    margin-top:30px;
+}
+
+.btn-carrinho{
+    background:#d62828;
+    color:rgb(255, 255, 255);
+    border:none;
+    padding:10px 15px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.btn-carrinho:hover{
+    background:#b71c1c;
+}
+
+
+.carrinho-painel{
+    position: fixed;
+    right: -350px;
+    top: 0;
+    width: 320px;
+    height: 100%;
+    background: white;
+    box-shadow: -3px 0 10px rgba(0,0,0,.2);
+    padding: 20px;
+    transition: .3s;
+    z-index: 99999;
+}
+
+.carrinho-painel.ativo{
+    right: 0;
+}
+
+.carrinho-painel h2{
+    margin-bottom: 20px;
+    color:#d62828;
+}
+
+.fechar{
+    margin-top:20px;
+    width:100%;
+    background:#333;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="carrinhoPainel" class="carrinho-painel">
+
+    <h2>Seu Carrinho</h2>
+    <div id="itensCarrinho">
+        <p>Nenhuma pizza adicionada.</p>
+    </div>
+
+    <hr style="margin:15px 0;">
+
+    <h3>
+        Total:
+        R$ <span id="totalCarrinho">0.00</span>
+    </h3>
+    <button class="fechar" onclick="toggleCarrinho()">Fechar</button>
+
+</div>
+
+<header class="topbar">
+
+    <nav class="menu-left">
+        <a href="pizzasite1.html">Sobre nós</a>
+    </nav>
+
+    <div class="logo">
+        <img src="https://i.postimg.cc/Jz07Xs5L/Trattoria-Del-Forno4.png", alt="Logo">
+    </div>
+
+    <nav class="menu-right">
+        <a href="">Trabalhe conosco</a>
+        
+        <button class="btn-carrinho" onclick="toggleCarrinho()">
+        Carrinho (<span id="contadorHeader">0</span>)
+    </button>
+
+    </nav>
+
+</header>
+
+<section class="hero">
+    <div>
+     <h1>
+    <span style="color: #dbc252;">TRADIÇÃO E SABOR</span><br>
+    <span style="color: white;">EM UMA EXPERIÊNCIA ÚNICA E ACOLHEDORA</span>
+</h1>
+        <p>Ingredientes frescos e receitas que dão água na boca há 60 anos.</p>
+    </div>
+</section>
+
+<section class="menu">
+    <h2>Nosso Cardápio</h2>
+
+    <div class="pizzas">
+
+        <div class="card">
+            <img src="https://as2.ftcdn.net/jpg/04/21/34/51/1000_F_421345134_XP6CabGoJWdHmg1Y0m43pRZYpiubrMqE.jpg">
+            <div class="card-content">
+                <h3>Pizza Calabresa com cebola</h3>
+                <p>Calabresa, cebola, óregano e queijo.</p>
+                <div class="preco">R$ 39,90</div>
+
+                <button onclick="adicionar('Pizza Calabresa C/Cebola',39.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+
+<!-- PIZZA MARGHERITA -->
+
+
+        <div class="card">
+            <img src="https://rossopizza.com.br/salao/wp-content/uploads/2019/09/istock-181175167.jpg">
+            <div class="card-content">
+                <h3>Pizza Margherita</h3>
+                <p>Mussarela, tomate e manjericão.</p>
+                <div class="preco">R$ 42,90</div>
+
+                <button onclick="adicionar('Pizza Margherita',42.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+
+<!-- PIZZA CAMARÃO COM CATUPIRY -->
+
+
+        <div class="card">
+            <img src="https://cdn.sistemawbuy.com.br/arquivos/0579d3bacb3f6656709ecdb0e95db2d3/produtos/682caa3a58863/camara-o-com-catupiry-682f6fa1877ae.webp">
+            <div class="card-content">
+                <h3>Pizza Camarão com Catupiry</h3>
+                <p>Mussarela, tomate, camarão, catupiry e ervas finas.</p>
+                <div class="preco">R$ 65,90</div>
+
+                <button onclick="adicionar('Pizza Camarão C/Catupiry',65.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+<!-- PIZZA QUATRO QUEIJOS -->
+
+
+        <div class="card">
+            <img src="https://www.receitasnestle.com.br/sites/default/files/srh_recipes/d036cd01122da62bf581784f52d99b3a.jpg">
+            <div class="card-content">
+                <h3>Pizza Quatro Queijos</h3>
+                <p>Mussarela, provolone, parmesão e gorgonzola.</p>
+                <div class="preco">R$ 49,90</div>
+                
+                <button onclick="adicionar('Pizza Quatro Queijos',49.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+
+     <!-- PIZZA FRANGO COM CATUPIRY  -->
+
+        <div class="card">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQyyM0oPk2Xy1U37qYk6Ci73dnAxsHCH3jeyQ&s">
+            <div class="card-content">
+                <h3>Pizza Frango com Catupiry</h3>
+                <p>Mussarela, frango, catupiry original.</p>
+                <div class="preco">R$ 45,90</div>
+                
+                <button onclick="adicionar('Pizza Frango C/Catupiry',45.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+<!-- PIZZA CARNE LOUCA -->
+
+        <div class="card">
+            <img src="https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1024,h=656,fit=crop/m5Knx5pV08H4yeQM/pizza-de-carne-seca-cremosa-com-catupiry-e-cebola-dourada-caseira-mP43EbwLPLfpwyzb.jpg">
+            <div class="card-content">
+                <h3>Pizza de Carne Louca</h3>
+                <p>Mussarela, carne seca, pimentão vermelho, pimentão verde, cebola e manjericão. </p>
+                <div class="preco">R$ 48,90</div>
+                
+                <button onclick="adicionar('Pizza Carne Louca',48.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+<!-- PIZZA FRANGO C CHEDDAR E AFINS -->
+
+        <div class="card">
+            <img src="https://garopabasalgados.com.br/wp-content/uploads/2022/06/Pizza-de-Bacon-com-Cheddar.png">
+            <div class="card-content">
+                <h3>Pizza de Frango e Bacon com Cheddar</h3>
+                <p>Mussarela, frango desfiado, bacon, cheddar e óregano </p>
+                <div class="preco">R$ 52,90</div>
+                
+                <button onclick="adicionar('Pizza Frango C/Bacon e Cheddar',52.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+<!-- PIZZA HORRIVEL -->
+
+        <div class="card">
+            <img src="https://i.pinimg.com/1200x/6b/c9/b1/6bc9b19b246fe239e6ae74eb8b9ae55d.jpg">
+            <div class="card-content">
+                <h3>Pizza a moda do Chefe </h3>
+                <p>Mussarela, molho especial de carne moída, mussarela, cheddar cremoso e Doritos! </p>
+                <div class="preco">R$ 57,90</div>
+                
+                <button onclick="adicionar('Pizza do Chefe',57.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+<!-- PIZZA BACON -->
+
+        <div class="card">
+            <img src="https://img.freepik.com/fotos-premium/pizza-assada-no-forno-a-lenha-com-bacon-e-alho-poro_538646-327.jpg">
+            <div class="card-content">
+                <h3>Pizza de bacon com alho poró </h3>
+                <p>Muçarela, bacon em cubos, alho-poró fresco, cremoso cream cheese e molho especial italiano! </p>
+                <div class="preco">R$ 50,90</div>
+                
+                <button onclick="adicionar('Pizza Bacon C/Alho Poró',50.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+
+<!-- PIZZA PORTUGUESA -->
+        <div class="card">
+            <img src="https://www.receiteria.com.br/wp-content/uploads/pizza-portuguesa-caseira.jpg">
+            <div class="card-content">
+                <h3>Pizza Portuguesa</h3>
+                <p>Mussarela, presunto, ovo cozido, três tipos de pimentão, azeitona e óregano. </p>
+                <div class="preco">R$ 51,90</div>
+                
+                <button onclick="adicionar('Pizza Portuguesa',51.90)">
+                    Adicionar
+                </button>
+
+            </div> 
+        </div>
+
+
+<!-- PIZZA CAPRESE -->
+        <div class="card">
+            <img src="https://conteudo.imguol.com.br/c/entretenimento/33/2020/07/09/pizza-caprese-1594306682855_v2_450x450.jpg">
+            <div class="card-content">
+                <h3>Pizza Caprese</h3>
+                <p>Mussarela, mussarela de búfala bola, tomate fatiado, pesto de azeitonas pretas e manjericão fresco </p>
+                <div class="preco">R$ 62,90</div>
+                
+                <button onclick="adicionar('Pizza Caprese',62.90)">
+                    Adicionar
+                </button>
+
+            </div> 
+        </div>
+
+<!-- PIZZA ITALIA FODA -->
+        <div class="card">
+            <img src="https://www.carolynscooking.com/wp-content/uploads/2024/02/Pizza-Diavola-7.jpg">
+            <div class="card-content">
+                <h3>Pizza Diavola </h3>
+                <p> Fior Di Latte, Molho de tomate e Salame picante italiano.</p>
+                <div class="preco">R$ 67,00</div>
+                
+                <button onclick="adicionar('Pizza Diavola',67.00)">
+                    Adicionar
+                </button>
+
+            </div> 
+        </div>
+
+<!-- PIZZA DOIS AMORES -->
+
+        <div class="card">
+            <img src="https://scontent.fcwb4-1.fna.fbcdn.net/v/t1.6435-9/202837583_234113468546278_4056452371994875466_n.jpg?_nc_cat=101&ccb=1-7&_nc_sid=833d8c&_nc_ohc=3j6z-7JYJwoQ7kNvwFUW2QK&_nc_oc=AdpVZJJi3U-eCxo9buYQxqI_zUMUR9xHRbSwetFIzdGHeADI6yDaH0sQefbZikWRc-l-0U4l0OpRhdZOdIpN78lM&_nc_zt=23&_nc_ht=scontent.fcwb4-1.fna&_nc_gid=j4iRDQlTwByd2n5rgyadfw&_nc_ss=7b289&oh=00_Af-svZ_IUURhCcWd50EWL0g9w5bPjm8V-6c1Q819uWQrJQ&oe=6A4A1BAA">
+            <div class="card-content">
+                <h3>Pizza de Dois Amores</h3>
+                <p>Chocolate ao leite, chocolate branco e morangos. </p>
+                <div class="preco">R$ 40,90</div>
+                
+                <button onclick="adicionar('Pizza Dois Amores',40.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+
+<!-- PIZZA OREOS -->
+
+        <div class="card">
+            <img src="https://s3-sa-east-1.amazonaws.com/deliveryon-uploads/products/xalegrill/690_683a6a5f60668.jpg">
+            <div class="card-content">
+                <h3>Pizza de Oreo</h3>
+                <p>Chocolate ao leite, chocolate branco e Oreo granulado e Oreo inteiro. </p>
+                <div class="preco">R$ 47,90</div>
+                
+                <button onclick="adicionar('Pizza De Oreo',47.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+
+<!-- PIZZA KIT-KAT -->
+
+        <div class="card">
+            <img src="https://blog.novasafra.com.br/wp-content/uploads/2021/07/cid_108835493896299801747246.jpg">
+            <div class="card-content">
+                <h3>Pizza de KitKat</h3>
+                <p>Chocolate ao leite, amendoim, avelãs e KitKat original. </p>
+                <div class="preco">R$ 48,90</div>
+                
+                <button onclick="adicionar('Pizza KitKat',48.90)">
+                    Adicionar
+                </button>
+
+            </div>
+        </div>
+        
+<!--PIZZA BANOFFE -->
+
+        <div class="card">
+            <img src="https://media-cdn.tripadvisor.com/media/photo-s/1a/14/75/2b/siiiim-pizza-de-banoffe.jpg">
+            <div class="card-content">
+            <h3> Pizza Banoffee</h3>
+            <p> Creme de leite, doce de leite, banana e canela.</p>
+            <div class="preco"> R$: 45,90</div>
+
+            <button onclick="adicionar('Pizza Banoffee', 45.90)">
+                Adicionar
+            </button>
+     
+            </div>
+        </div>
+
+<!-- REFRI -->
+
+        <div class="card">
+            <img src="https://conteudo.imguol.com.br/c/entretenimento/ee/2023/02/13/refrigerante-com-limao-1676325630752_v2_450x450.jpg">
+            <div class = "card-content">
+                <h3> Refrigerantes de 2 litros</h3>
+                <p> Coca-cola, Fanta, Guarana e Pepsi. <br>Informar o refri desejado no campo "observações".</p>
+                <div class="preco">R$: 10,50</div>
+
+                <button onclick="adicionar('Refrigerante',10.50)">
+                    Adicionar
+                </button>
+
+
+            </div>
+        </div>
+
+    </div>
+
+
+</section>
+
+<section style="
+    max-width:700px;
+    margin:40px auto;
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+">
+    <h2 style="color:#d62828;">Finalizar Pedido</h2>
+
+    <input
+        type="text"
+        placeholder="Nome para entrega"
+        style="
+            width:100%;
+            padding:12px;
+            margin:15px 0;
+            border:1px solid #ccc;
+            border-radius:8px;
+        "
+    >
+
+    <input
+        type="text"
+        placeholder="Endereço"
+        style="
+            width:100%;
+            padding:12px;
+            margin-bottom:15px;
+            border:1px solid #ccc;
+            border-radius:8px;
+        "
+    >
+
+        <input
+        type="text"
+        placeholder="CEP"
+        style="
+            width:100%;
+            padding:12px;
+            margin-bottom:15px;
+            border:1px solid #ccc;
+            border-radius:8px;
+        "
+    >
+
+        <input
+        type="tel   "
+        placeholder="Telefone"
+        style="
+            width:100%;
+            padding:12px;
+            margin-bottom:15px;
+            border:1px solid #ccc;
+            border-radius:8px;
+        "
+    >
+
+    <textarea
+        placeholder="Observações do pedido"
+        rows="4"
+        style="
+            width:100%;
+            padding:12px;
+            border:1px solid #ccc;
+            border-radius:8px;
+            margin-bottom:15px;
+        "
+    ></textarea>
+
+    <label style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+        <input type="checkbox" id="pedidoEspecial">
+        Atendimento prioritário
+    </label>
+
+    <button onclick="finalizarPedido()">
+        Confirmar Entrega
+    </button>
+</section>
+
+<footer>
+    <p>Atendimento prioritário, acolhedor e discreto para quem precisar.</p>
+    <p>Fazenda Rio Grande.</p>
+    <p>(41) 9 3488-3266</p>
+</footer>
+
+
+<div id="PedidoFeito" style="
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.6);
+    justify-content:center;
+    align-items:center;
+    z-index:999999;
+
+    
+">
+
+    <div style="
+        background:white;
+        padding:30px;
+        border-radius:15px;
+        max-width:500px;
+        width:90%;
+        text-align:center;
+        box-shadow:0 5px 20px rgba(92, 6, 6, 0.3);
+    ">
+
+        <h2 id="PedidoFeitoTitulo" style="color:#d62828;"></h2>
+
+        <p id="PedidoFeitoTexto" style="
+            margin:20px 0;
+            white-space:pre-line;
+            line-height:1.6;
+        "></p>
+
+        <button onclick="fecharPedidoFeito()">
+            Fechar
+        </button>
+
+    </div>
+
+</div>
+
+<!--script-->
+
+<script>
+
+let carrinho = [];
+
+function abrirPedidoFeito(titulo, texto){
+
+    document.getElementById("PedidoFeitoTitulo").textContent = titulo;
+    document.getElementById("PedidoFeitoTexto").innerHTML = texto;
+
+    document.getElementById("PedidoFeito").style.display = "flex";
+}
+
+function fecharPedidoFeito(){
+
+    document.getElementById("PedidoFeito").style.display = "none";
+}
+
+function adicionar(nome, preco){
+
+    carrinho.push({
+        nome: nome,
+        preco: preco
+    });
+
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho(){
+
+    const itens = document.getElementById("itensCarrinho");
+    const contador = document.getElementById("contadorHeader");
+    const totalSpan = document.getElementById("totalCarrinho");
+
+    contador.textContent = carrinho.length;
+
+    if(carrinho.length === 0){
+
+        itens.innerHTML = "<p>Nenhuma pizza adicionada.</p>";
+        totalSpan.textContent = "0.00";
+        return;
+    }
+
+    let html = "";
+    let total = 0;
+
+    carrinho.forEach((item,index)=>{
+
+        total += item.preco;
+
+        html += `
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                margin-bottom:10px;
+                padding:8px;
+                border-bottom:1px solid #eee;
+            ">
+                <div>
+                    <strong>${item.nome}</strong><br>
+                    R$ ${item.preco.toFixed(2)}
+                </div>
+
+                <button
+                    onclick="remover(${index})"
+                    style="
+                        width:auto;
+                        padding:6px 10px;
+                        background:#b71c1c;
+                    "
+                >
+                    X
+                </button>
+            </div>
+        `;
+    });
+
+    itens.innerHTML = html;
+    totalSpan.textContent = total.toFixed(2);
+}
+
+function remover(index){
+
+    carrinho.splice(index,1);
+    atualizarCarrinho();
+}
+
+function toggleCarrinho(){
+
+    document
+        .getElementById("carrinhoPainel")
+        .classList
+        .toggle("ativo");
+}
+
+function finalizarPedido(){
+
+    if(carrinho.length === 0){
+
+    abrirPedidoFeito(
+        "Carrinho vazio",
+        "Adicione pelo menos uma pizza."
+    );
+    
+        return;
+    }
+
+    
+
+    const especial =
+        document.getElementById("pedidoEspecial").checked;
+
+
+    if(especial){
+
+        document.body.innerHTML = `
+            <div style="
+                min-height:100vh;
+                display:flex;
+                justify-content:center;
+                align-items:center;
+                background:#f5f5f5;
+                padding:20px;
+            ">
+                <div style="
+                    background:white;
+                    max-width:700px;
+                    padding:35px;
+                    border-radius:15px;
+                    box-shadow:0 5px 20px rgba(0,0,0,.15);
+                    text-align:center;
+                ">
+
+                    <h1 style="color:#d62828;">
+                        Você não está sozinha.
+                    </h1>
+
+                    <p style="
+                        margin-top:20px;
+                        font-size:18px;
+                        line-height:1.6;
+                    ">
+                        Está tudo bem?<br>
+                        Esta pizzaria é,  na verdade, um disque-denuncia
+                        de crimes voltados à violência contra a mulher. Estamos aqui para ajuda-la
+                        como precisar; se você estiver sofrendo quaisquer tipo de violência, aperte em "Preciso de ajuda"
+                        e uma viatura será acionada para sua casa.
+                        <br>Lembre-se: Amor não prende, não humilha, não ameaça. Se machuca, não é amor.
+
+
+                    </p>
+
+                    <div style="
+                        background:#fff0f0;
+                        padding:20px;
+                        border-radius:10px;
+                        margin:25px 0;
+                    ">
+                        <h3>Mais informações, caso precise de ajuda.</h3>
+
+                        <p>
+                            Emergência: <strong>190</strong>
+                        </p>
+
+                        <p>
+                            Central de Atendimento à Mulher:
+                            <strong>180</strong>
+                        </p>
+
+                        <p>
+                               Whatsapp: <a href="https://wa.me/556196100180" target="_blank">
+              <strong>(61) 9610-0180</strong>
+    </a>
+                    </div>
+
+                    <p>
+                        Pedir ajuda é um ato de coragem.
+                        <br>
+                        Você tem direito a uma vida sem medo. Denuncie
+                    </p>
+
+                    <div style="
+                        margin-top:20px;
+                        display:flex;
+                        gap:10px;
+                        justify-content:center;
+                        flex-wrap:wrap;
+                    ">
+
+                        <button
+                            onclick="window.open('https://www.gov.br/mulheres/pt-br/ligue180', '_blank')"
+                            style="
+                                width:auto;
+                                padding:15px 25px;
+                                background:#d62828;
+                                color:white;
+                                border:none;
+                                border-radius:8px;
+                                cursor:pointer;
+                            "
+                        >
+                            Preciso de ajuda
+                        </button>
+
+                        <button
+                            onclick="location.reload()"
+                            style="
+                                width:auto;
+                                padding:15px 25px;
+                                background:#666;
+                                color:white;
+                                border:none;
+                                border-radius:8px;
+                                cursor:pointer;
+                            "
+                        >
+                            Voltar
+                        </button>
+
+                    </div>
+
+                </div>
+            </div>
+        `;
+    }else{
+
+        let total = 0;
+
+        carrinho.forEach(item=>{
+            total += item.preco;
+        });
+
+    abrirPedidoFeito(
+    "Pedido realizado com sucesso!",
+    `
+    Total de itens: ${carrinho.length}<br>
+    Valor total: R$ ${total.toFixed(2)}<br>
+    Tempo estimado para entrega: 45 minutos.<br>
+
+    <strong>Forma de pagamento:</strong>
+    <input type="radio" id="pix" name="pagamento" value="pix">
+    <label for="pix">PIX</label><br>
+
+    <input type="radio" id="cartao" name="pagamento" value="cartao">
+    <label for="cartao">Cartão</label><br>
+
+    <input type="radio" id="dinheiro" name="pagamento" value="dinheiro">
+    <label for="dinheiro">Dinheiro</label>
+    `
+);
+
+    
+    }
+}
+
+</script>
+
+</body>
+</html>
